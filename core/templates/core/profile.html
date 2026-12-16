@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>{{ profile.name }}'s profile</title>
+</head>
+<body>
+    <main>
+        <h1>{{ profile.name }}</h1>
+        <p>Username: {{ profile.username }}</p>
+        <p>Email: {{ profile.email }}</p>
+        <p>Role: {{ profile.get_role_display }}</p>
+        <p>{{ profile.bio }}</p>
+        <form method="post" action="{% url 'core:logout' %}">
+            {% csrf_token %}
+            <button type="submit">Sign out</button>
+        </form>
+        {% if request.user.is_staff %}
+            <a href="{% url 'core:edit_profile' %}">Edit profile</a>
+        {% endif %}
+
+        <div>
+            <h2>
+                Send Connection
+            </h2>
+            {% for profile in profiles %}
+            <a href="#">{{ profile }}</a><br>
+            {% endfor %}
+        </div>
+    </main>
+</body>
+</html>

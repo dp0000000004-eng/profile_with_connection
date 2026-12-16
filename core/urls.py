@@ -1,0 +1,18 @@
+from django.urls import path
+from django.contrib.auth import views as auth_views
+from . import views
+
+app_name = "core"
+
+urlpatterns = [
+    path("hello/", views.main, name="hello"),
+    path("accounts/signup/", views.signup, name="signup"),
+    path(
+        "accounts/login/",
+        auth_views.LoginView.as_view(template_name="core/login.html"),
+        name="login",
+    ),
+    path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
+    path("profile/", views.user_profile, name="user_profile"),
+    path("edit-profile/", views.edit_profile, name="edit_profile"),
+]
