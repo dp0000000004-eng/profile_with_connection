@@ -30,8 +30,9 @@ def signup(request):
 def user_profile(request):
     profile = get_object_or_404(Profile, user=request.user)
     profiles = Profile.objects.all()
-    requests = profile.incoming_requests.all()
-    return render(request, "core/profile.html", {"profile": profile, "profiles":profiles, "requests":requests})
+    requests = ConnectionRequest.objects.filter(recipient=profile, status=ConnectionRequest.Status.PENDING).select_related("sender")
+    connections = profile.connections.all()
+    return render(request, "core/profile.html", {"profile": profile, "profiles":profiles, "requests":requests, "connections":connections})
 
 
 # def login__view(request):
@@ -62,8 +63,11 @@ def send_request(request, res_id):
     conn_request.save()
     return redirect("core:user_profile")
 
-def accept_request(request):
-    ...
+def accept_request(request, req_id):
+    print(request.user.profile.id, req_id)
+    req = ConnectionRequest.objects.get(id=req_id, recipient_id=request.user.profile.id)
+    req.accept()
+    return redirect("core:user_profile")
 
 def reject_request(request):
     ...

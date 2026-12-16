@@ -33,8 +33,18 @@
         <br>
         <h1>Request</h1>
 
-        {% for request in requests %}
-            <a href="#">{{ request }}</a>
+        {% for req in requests %}
+            <h3 >{{ req.sender.username }} send you connection request you can <span><a href="{% url 'core:accept_req' req.id %}">accept</a> </span> that or reject</h3>
+        {% endfor %}
+
+        <br>
+        <br>
+        <h1>
+            Connections
+        </h1>
+
+        {% for connection in connections %}
+            <h3>{{ connection }}</h3>
         {% endfor %}
     </main>
 </body>
