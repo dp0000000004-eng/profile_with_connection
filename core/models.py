@@ -24,7 +24,7 @@ class Profile(models.Model):
         on_delete=models.CASCADE,
         related_name="profile",
     )
-    username = models.CharField(max_length=150)
+    # username = models.CharField(max_length=150)
     name = models.CharField(max_length=150)
     profile_pic = models.CharField(
         max_length=32,
@@ -58,6 +58,19 @@ class Profile(models.Model):
 
     def __str__(self):
         return self.username
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 class ConnectionRequest(models.Model):
