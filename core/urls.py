@@ -15,4 +15,5 @@ urlpatterns = [
     path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("profile/", views.user_profile, name="user_profile"),
     path("edit-profile/", views.edit_profile, name="edit_profile"),
+    path("send-request/<int:res_id>", views.send_request, name="send"),
 ]

@@ -5,7 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.db import transaction
 
 from .forms import ProfileEditForm, UserAccountCreationForm
-from .models import Profile
+from .models import Profile, ConnectionRequest
 
 
 def main(request):
@@ -30,7 +30,8 @@ def signup(request):
 def user_profile(request):
     profile = get_object_or_404(Profile, user=request.user)
     profiles = Profile.objects.all()
-    return render(request, "core/profile.html", {"profile": profile, "profiles":profiles})
+    requests = profile.incoming_requests.all()
+    return render(request, "core/profile.html", {"profile": profile, "profiles":profiles, "requests":requests})
 
 
 # def login__view(request):
@@ -48,3 +49,21 @@ def edit_profile(request):
         return redirect("core:user_profile")
 
     return render(request, "core/edit_profile.html", {"form": form})
+
+
+
+def send_request(request, res_id):
+    sender = Profile.objects.get(user_id=request.user.id)
+    recipient = Profile.objects.get(user_id=res_id)
+    conn_request = ConnectionRequest()
+
+    conn_request.sender=sender
+    conn_request.recipient=recipient
+    conn_request.save()
+    return redirect("core:user_profile")
+
+def accept_request(request):
+    ...
+
+def reject_request(request):
+    ...

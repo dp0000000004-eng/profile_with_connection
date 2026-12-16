@@ -24,9 +24,18 @@
                 Send Connection
             </h2>
             {% for profile in profiles %}
-            <a href="#">{{ profile }}</a><br>
+            <a href="{% url 'core:send' profile.user_id %}">{{ profile }}</a><br>
             {% endfor %}
         </div>
+
+        <br>
+        <br>
+        <br>
+        <h1>Request</h1>
+
+        {% for request in requests %}
+            <a href="#">{{ request }}</a>
+        {% endfor %}
     </main>
 </body>
 </html>

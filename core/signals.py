@@ -13,5 +13,5 @@ def create_profile_for_user(sender, instance, created, **kwargs):
         )
         Profile.objects.create(
             user=instance,
-            username=name or instance.get_username(),
+            name=name or instance.get_username(),
         )
