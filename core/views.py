@@ -77,8 +77,11 @@ def accept_request(request, req_id):
     req.accept()
     return redirect("core:user_profile")
 
-def reject_request(request):
-    ...
+def reject_request(request, req_id):
+    req = ConnectionRequest.objects.get(id=req_id, recipient_id=request.user.profile.id)
+    print(req)
+    req.reject()
+    return redirect("core:user_profile")
 
 def profiles(request):
     profiles = list(Profile.objects.all()).remove("")

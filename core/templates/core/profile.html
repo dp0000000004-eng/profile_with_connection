@@ -34,7 +34,7 @@
         <h1>Request</h1>
 
         {% for req in requests %}
-            <h3 >{{ req.sender.username }} send you connection request you can <span><a href="{% url 'core:accept_req' req.id %}">accept</a> </span> that or reject</h3>
+            <h3 >{{ req.sender.username }} send you connection request you can <span><a href="{% url 'core:accept_req' req.id %}">accept</a> </span> that or <span><a href="{% url 'core:reject_req' req.id %}" >reject</a></span></h3>
         {% endfor %}
 
         <br>
@@ -47,7 +47,6 @@
             <h3>{{ connection }}</h3>
         {% endfor %}
 
-        <a href="{% url 'core:ck' %}">ck</a>
     </main>
 </body>
 </html>

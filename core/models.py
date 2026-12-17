@@ -47,6 +47,7 @@ class Profile(models.Model):
         related_name="incoming_requests",
         blank=True,
     )
+    privet = models.BooleanField(default=False)
 
     @property
     def username(self):
@@ -120,3 +121,15 @@ class ConnectionRequest(models.Model):
         self.sender.connections.add(self.recipient)
         self.status = self.Status.ACCEPTED
         self.save(update_fields=("status",))
+
+    @transaction.atomic
+    def reject(self):
+        print("s")
+        if self.status != self.Status.PENDING:
+            raise ValidationError("Only pending connection requests can be rejected.")
+        print("ok")
+
+        self.status = self.Status.DECLINED
+        print("ok")
+        self.save(update_fields=("status", ))
+        print("ok")
