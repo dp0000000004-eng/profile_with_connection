@@ -28,8 +28,16 @@ def signup(request):
 
 @login_required
 def user_profile(request):
+
     profile = get_object_or_404(Profile, user=request.user)
-    profiles = Profile.objects.all()
+    profiles = list(Profile.objects.all())
+    profiles.remove(profile)
+    CN = list(ConnectionRequest.objects.filter(sender_id=profile.id).values_list('recipient_id', flat=True))
+    requests_user_sent = list(Profile.objects.filter(id__in=CN))
+    
+    for reqs in requests_user_sent:
+        profiles.remove(reqs)
+
     requests = ConnectionRequest.objects.filter(recipient=profile, status=ConnectionRequest.Status.PENDING).select_related("sender")
     connections = profile.connections.all()
     return render(request, "core/profile.html", {"profile": profile, "profiles":profiles, "requests":requests, "connections":connections})
@@ -71,3 +79,8 @@ def accept_request(request, req_id):
 
 def reject_request(request):
     ...
+
+def profiles(request):
+    profiles = list(Profile.objects.all()).remove("")
+    print(profiles)
+    return HttpResponse("Ok")

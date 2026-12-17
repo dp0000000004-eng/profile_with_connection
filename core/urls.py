@@ -17,4 +17,5 @@ urlpatterns = [
     path("edit-profile/", views.edit_profile, name="edit_profile"),
     path("send-request/<int:res_id>", views.send_request, name="send"),
     path("accept-request/<int:req_id>", views.accept_request, name="accept_req"),
+    path('--', views.profiles, name="ck"),
 ]
