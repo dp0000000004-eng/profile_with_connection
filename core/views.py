@@ -49,6 +49,11 @@ def user_profile(request):
     
     return render(request, "core/profile.html", {"profile": profile, "profiles":profiles, "requests":requests, "connections":connections, "privet":privet})
 
+def public_profile_user_conn(request, user_id):
+    profile = get_object_or_404(Profile, user=user_id)
+    connections =  profile.connections.all()
+    return render(request, "core/connection.html", {"connections":connections})
+
 
 # def login__view(request):
 #     if request.method == "POST"
