@@ -124,12 +124,8 @@ class ConnectionRequest(models.Model):
 
     @transaction.atomic
     def reject(self):
-        print("s")
         if self.status != self.Status.PENDING:
-            raise ValidationError("Only pending connection requests can be rejected.")
-        print("ok")
+            raise ValidationError("Only pending connection requests can be rejected.")\
 
         self.status = self.Status.DECLINED
-        print("ok")
         self.save(update_fields=("status", ))
-        print("ok")

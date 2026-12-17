@@ -30,6 +30,8 @@ def signup(request):
 def user_profile(request):
 
     profile = get_object_or_404(Profile, user=request.user)
+    
+    connections =  profile.connections.all().count()
     profiles = list(Profile.objects.all())
     profiles.remove(profile)
     CN = list(ConnectionRequest.objects.filter(sender_id=profile.id).values_list('recipient_id', flat=True))
@@ -38,9 +40,14 @@ def user_profile(request):
     for reqs in requests_user_sent:
         profiles.remove(reqs)
 
+    privet = False
+
+    if profile.privet == True:
+        privet = True
+
     requests = ConnectionRequest.objects.filter(recipient=profile, status=ConnectionRequest.Status.PENDING).select_related("sender")
-    connections = profile.connections.all()
-    return render(request, "core/profile.html", {"profile": profile, "profiles":profiles, "requests":requests, "connections":connections})
+    
+    return render(request, "core/profile.html", {"profile": profile, "profiles":profiles, "requests":requests, "connections":connections, "privet":privet})
 
 
 # def login__view(request):
@@ -87,3 +94,5 @@ def profiles(request):
     profiles = list(Profile.objects.all()).remove("")
     print(profiles)
     return HttpResponse("Ok")
+
+
