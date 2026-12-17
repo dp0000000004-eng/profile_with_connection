@@ -8,7 +8,7 @@ from .models import Profile
 class ProfileEditForm(forms.ModelForm):
     class Meta:
         model = Profile
-        fields = ("name","profile_pic", "bio")
+        fields = ("name","profile_pic", "bio", "privet")
 
 
 class UserAccountCreationForm(UserCreationForm):

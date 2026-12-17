@@ -43,9 +43,15 @@
             Connections
         </h1>
 
-        {% for connection in connections %}
-            <h3>{{ connection }}</h3>
-        {% endfor %}
+        {% if privet %}
+            <h3>{{ connections }}</h3>
+        
+        
+        {% else %}
+            <h3><a href="#">{{ connections }}</a></h3>
+
+        {% endif %}
+        
 
     </main>
 </body>
