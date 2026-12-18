@@ -193,7 +193,7 @@
             border-radius: 12px;
         }
 
-        .person-avatar {
+        .person-avatar img {
             width: 44px;
             height: 44px;
             flex: 0 0 auto;
@@ -349,8 +349,8 @@
                     <div class="person-list">
                         {% for person in profiles %}
                             <article class="person">
-                                <div class="person-avatar">{{ person.name|slice:":1"|upper }}</div>
-                                <div class="person-name">{{ person.name }}</div>
+                                <div class="person-avatar"><img src="{{ person.avatar_url }}"></div>
+                                <div class="person-name"><a href="{% url 'core:global_profile' person.id %}" style="text-decoration:none;" > {{ person.name }}</a></div>
                                 <a class="btn btn-small" href="{% url 'core:send' person.user_id %}">Connect</a>
                             </article>
                         {% endfor %}
@@ -370,7 +370,7 @@
                     {% for req in requests %}
                         <div class="request">
                             <div>
-                                <div class="request-name">{{ req.sender.username }}</div>
+                                <div class="request-name"><a href="{% url 'core:global_profile' req.sender_id %}" style="text-decoration:none;" > {{ req.sender.username }}</a></div>
                                 <div class="meta">Sent you a connection request</div>
                             </div>
                             <div class="request-actions">
