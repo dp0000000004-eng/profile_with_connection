@@ -36,6 +36,37 @@ def user_profile(request):
     profiles.remove(profile)
     CN = list(ConnectionRequest.objects.filter(sender_id=profile.id).values_list('recipient_id', flat=True))
     requests_user_sent = list(Profile.objects.filter(id__in=CN))
+    print(requests_user_sent)
+    
+    for reqs in requests_user_sent:
+        profiles.remove(reqs)
+
+    
+
+    privet = False
+
+    if profile.privet == True:
+        privet = True
+
+    user_avatar = profile.avatar_url
+    print(user_avatar)
+
+    requests = ConnectionRequest.objects.filter(recipient=profile, status=ConnectionRequest.Status.PENDING).select_related("sender")
+    
+    return render(request, "core/profile.html", {"profile": profile, "profiles":profiles, 
+                                                 "requests":requests, "connections":connections, 
+                                                 "privet":privet, "user_avatar":user_avatar})
+
+
+def global_profile(request, user_id):
+
+    profile = get_object_or_404(Profile, user=user_id)
+        
+    connections =  profile.connections.all().count()
+    profiles = list(Profile.objects.all())
+    profiles.remove(profile)
+    CN = list(ConnectionRequest.objects.filter(sender_id=profile.id).values_list('recipient_id', flat=True))
+    requests_user_sent = list(Profile.objects.filter(id__in=CN))
     
     for reqs in requests_user_sent:
         profiles.remove(reqs)
@@ -51,8 +82,9 @@ def user_profile(request):
     requests = ConnectionRequest.objects.filter(recipient=profile, status=ConnectionRequest.Status.PENDING).select_related("sender")
     
     return render(request, "core/profile.html", {"profile": profile, "profiles":profiles, 
-                                                 "requests":requests, "connections":connections, 
-                                                 "privet":privet, "user_avatar":user_avatar})
+                                                    "requests":requests, "connections":connections, 
+                                                    "privet":privet, "user_avatar":user_avatar})
+
 
 def public_profile_user_conn(request, user_id):
     profile = get_object_or_404(Profile, user=user_id)
