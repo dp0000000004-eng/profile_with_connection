@@ -1,400 +1,97 @@
+{% extends "core/base.html" %}
 {% load static %}
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ profile.name }}'s profile</title>
-    <style>
-        :root {
-            --ink: #172033;
-            --muted: #667085;
-            --line: #e6eaf0;
-            --surface: #ffffff;
-            --canvas: #f4f6f9;
-            --brand: #0a66c2;
-            --brand-dark: #004182;
-            --accent: #eaf3fb;
-        }
-
-        * { box-sizing: border-box; }
-
-        body {
-            margin: 0;
-            background: var(--canvas);
-            color: var(--ink);
-            font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        a { color: inherit; }
-
-        .topbar {
-            height: 64px;
-            background: rgba(255,255,255,.96);
-            border-bottom: 1px solid var(--line);
-        }
-
-        .topbar-inner {
-            max-width: 1120px;
-            height: 100%;
-            margin: 0 auto;
-            padding: 0 20px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-weight: 800;
-            font-size: 20px;
-            text-decoration: none;
-        }
-
-        .brand-mark {
-            width: 34px;
-            height: 34px;
-            display: grid;
-            place-items: center;
-            color: #fff;
-            background: var(--brand);
-            border-radius: 9px;
-            letter-spacing: -1px;
-        }
-
-        .top-actions { display: flex; align-items: center; gap: 8px; }
-
-        .page {
-            max-width: 1120px;
-            margin: 24px auto 48px;
-            padding: 0 20px;
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) 330px;
-            gap: 20px;
-        }
-
-        .main-column, .side-column { min-width: 0; }
-        .main-column { display: grid; gap: 16px; align-content: start; }
-        .side-column { display: grid; gap: 16px; align-content: start; }
-
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--line);
-            border-radius: 14px;
-            overflow: hidden;
-            box-shadow: 0 2px 10px rgba(23,32,51,.035);
-        }
-
-        .profile-card { overflow: visible; }
-
-        .cover {
-            height: 190px;
-            border-radius: 13px 13px 0 0;
-            background:
-                radial-gradient(circle at 78% 20%, rgba(255,255,255,.32) 0 8%, transparent 9%),
-                linear-gradient(125deg, #123b68 0%, #0a66c2 55%, #79b9ed 100%);
-        }
-
-        .profile-main {
-            position: relative;
-            padding: 0 28px 24px;
-        }
-
-        .avatar-wrap {
-            width: 132px;
-            height: 132px;
-            margin-top: -66px;
-            border: 5px solid var(--surface);
-            border-radius: 50%;
-            background: #fff;
-            box-shadow: 0 4px 18px rgba(23,32,51,.16);
-        }
-
-        .avatar-wrap img {
-            width: 100%;
-            height: 100%;
-            display: block;
-            border-radius: 50%;
-            object-fit: cover;
-        }
-
-        .profile-heading {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 16px;
-            margin-top: 14px;
-        }
-
-        h1, h2, h3, p { margin-top: 0; }
-
-        h1 {
-            margin-bottom: 4px;
-            font-size: clamp(26px, 4vw, 34px);
-            letter-spacing: -.04em;
-        }
-
-        .role-line {
-            color: #344054;
-            font-size: 16px;
-            margin-bottom: 5px;
-        }
-
-        .meta { color: var(--muted); font-size: 14px; line-height: 1.55; }
-
-        .bio {
-            max-width: 720px;
-            margin: 18px 0 0;
-            color: #344054;
-            line-height: 1.65;
-        }
-
-        .stats {
-            display: flex;
-            gap: 30px;
-            padding: 18px 28px;
-            border-top: 1px solid var(--line);
-        }
-
-        .stat strong { display: block; font-size: 20px; }
-        .stat span { color: var(--muted); font-size: 13px; }
-
-        .card-section { padding: 22px 24px; }
-        .section-heading {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 16px;
-        }
-
-        .section-heading h2 {
-            margin-bottom: 0;
-            font-size: 20px;
-            letter-spacing: -.02em;
-        }
-
-        .person-list {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 10px;
-        }
-
-        .person {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            min-width: 0;
-            padding: 12px;
-            border: 1px solid var(--line);
-            border-radius: 12px;
-        }
-
-        .person-avatar img {
-            width: 44px;
-            height: 44px;
-            flex: 0 0 auto;
-            display: grid;
-            place-items: center;
-            border-radius: 50%;
-            background: var(--accent);
-            color: var(--brand);
-            font-weight: 800;
-        }
-
-        .person-name {
-            min-width: 0;
-            flex: 1;
-            font-weight: 700;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 36px;
-            padding: 8px 14px;
-            border: 1px solid var(--brand);
-            border-radius: 999px;
-            background: #fff;
-            color: var(--brand);
-            font: inherit;
-            font-weight: 700;
-            font-size: 14px;
-            text-decoration: none;
-            cursor: pointer;
-        }
-
-        .btn-primary { background: var(--brand); color: #fff; }
-        .btn:hover { background: var(--accent); }
-        .btn-primary:hover { background: var(--brand-dark); }
-
-        .btn-small { min-height: 32px; padding: 5px 11px; font-size: 13px; }
-
-        .request {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 14px;
-            padding: 14px 0;
-            border-bottom: 1px solid var(--line);
-        }
-
-        .request:last-child { border-bottom: 0; padding-bottom: 0; }
-        .request:first-child { padding-top: 0; }
-        .request-name { font-weight: 700; }
-        .request-actions { display: flex; gap: 8px; flex-shrink: 0; }
-
-        .empty {
-            margin: 0;
-            color: var(--muted);
-            line-height: 1.55;
-        }
-
-        .connections-link {
-            display: block;
-            color: var(--brand);
-            font-size: 18px;
-            font-weight: 800;
-            text-decoration: none;
-        }
-
-        .connections-link:hover { text-decoration: underline; }
-
-        .signout-form { display: inline; }
-
-        @media (max-width: 860px) {
-            .page { grid-template-columns: 1fr; }
-            .side-column { grid-row: 1; }
-        }
-
-        @media (max-width: 620px) {
-            .topbar { height: 58px; }
-            .topbar-inner, .page { padding-left: 12px; padding-right: 12px; }
-            .page { margin-top: 12px; }
-            .cover { height: 150px; }
-            .profile-main { padding-left: 18px; padding-right: 18px; }
-            .avatar-wrap { width: 112px; height: 112px; margin-top: -56px; }
-            .profile-heading { display: block; }
-            .profile-heading .top-actions { margin-top: 14px; }
-            .person-list { grid-template-columns: 1fr; }
-            .stats { padding-left: 18px; padding-right: 18px; }
-            .request { align-items: flex-start; flex-direction: column; }
-        }
-    </style>
-</head>
-<body>
-    <header class="topbar">
-        <div class="topbar-inner">
-            <a class="brand" href="{% url 'core:user_profile' %}" aria-label="Profile home">
-                <span class="brand-mark">in</span>
-                <span>Profile</span>
-            </a>
-            <div class="top-actions">
-                {% if request.user.is_staff %}
-                    <a class="btn" href="{% url 'core:edit_profile' %}">Edit profile</a>
-                {% endif %}
-                <form class="signout-form" method="post" action="{% url 'core:logout' %}">
-                    {% csrf_token %}
-                    <button class="btn" type="submit">Sign out</button>
-                </form>
+{% block title %}My profile{% endblock %}
+{% block header_actions %}<a class="btn" href="{% url 'core:edit_profile' %}">Edit profile</a>{% endblock %}
+{% block extra_head %}
+<style>
+.profile-layout { display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:20px; }
+.profile-main,.profile-side { display:grid; gap:18px; align-content:start; }
+.profile-hero { overflow:hidden; }
+.cover { height:170px; background:linear-gradient(120deg,#1e3a8a,#2563eb 58%,#93c5fd); }
+.profile-content { position:relative; padding:0 26px 24px; }
+.profile-avatar { width:124px;height:124px;margin-top:-62px;border:5px solid #fff;border-radius:50%;object-fit:cover;box-shadow:0 8px 24px rgba(30,41,59,.18); }
+.profile-name-row { display:flex;justify-content:space-between;gap:16px;margin-top:14px; }
+.profile-name-row h1 { margin:0 0 3px;font-size:32px;letter-spacing:-.035em; }
+.role { color:#475569;font-weight:650;margin:0 0 5px; }
+.profile-bio { max-width:720px;margin:18px 0 0;color:#475569;line-height:1.65; }
+.stats { display:flex;gap:32px;padding:16px 26px;border-top:1px solid var(--line); }
+.stat strong { display:block;font-size:21px }.stat span{color:var(--muted);font-size:13px}
+.section-title { display:flex;align-items:center;justify-content:space-between;margin:0 0 16px }
+.section-title h2 { margin:0;font-size:20px }
+.people { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px }
+.person { display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px }
+.person-info { min-width:0;flex:1 }.person-info a{font-weight:750;text-decoration:none}.person-info a:hover{text-decoration:underline}
+.request { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.request:first-of-type { padding-top:0 }.request:last-child{border-bottom:0;padding-bottom:0}
+.request-name {font-weight:750;text-decoration:none}.request-actions{display:flex;gap:8px}
+.connections-count { color:var(--brand);font-size:28px;font-weight:800;text-decoration:none }
+@media(max-width:860px){.profile-layout{grid-template-columns:1fr}.profile-side{grid-row:1}}
+@media(max-width:620px){.profile-name-row{display:block}.people{grid-template-columns:1fr}.cover{height:140px}.profile-content{padding-left:18px;padding-right:18px}.profile-avatar{width:108px;height:108px;margin-top:-54px}.request{align-items:flex-start;flex-direction:column}.stats{padding-left:18px}}
+</style>
+{% endblock %}
+{% block content %}
+<main class="page">
+  <div class="profile-layout">
+    <div class="profile-main">
+      <section class="card profile-hero">
+        <div class="cover"></div>
+        <div class="profile-content">
+          <img class="profile-avatar" src="{{ user_avatar }}" alt="{{ profile.name }}">
+          <div class="profile-name-row">
+            <div>
+              <h1>{{ profile.name }}</h1>
+              <p class="role">{{ profile.get_role_display }}</p>
+              <div class="muted">@{{ profile.username }} &bull; {{ profile.email }}</div>
             </div>
+          </div>
+          <p class="profile-bio">{% if profile.bio %}{{ profile.bio }}{% else %}<span class="muted">No bio has been added yet.</span>{% endif %}</p>
         </div>
-    </header>
-
-    <main class="page">
-        <div class="main-column">
-            <section class="card profile-card">
-                <div class="cover" aria-hidden="true"></div>
-                <div class="profile-main">
-                    <div class="avatar-wrap">
-                        <img src="{{ user_avatar }}" alt="{{ profile.name }}">
-                    </div>
-                    <div class="profile-heading">
-                        <div>
-                            <h1>{{ profile.name }}</h1>
-                            <p class="role-line">{{ profile.get_role_display }}</p>
-                            <div class="meta">@{{ profile.username }} &bull; {{ profile.email }}</div>
-                        </div>
-                    </div>
-                    {% if profile.bio %}
-                        <p class="bio">{{ profile.bio }}</p>
-                    {% else %}
-                        <p class="bio empty">No bio has been added yet.</p>
-                    {% endif %}
-                </div>
-                <div class="stats">
-                    <div class="stat">
-                        <strong>{{ connections }}</strong>
-                        <span>Connections</span>
-                    </div>
-                    <div class="stat">
-                        <strong>{{ requests|length }}</strong>
-                        <span>Requests</span>
-                    </div>
-                </div>
-            </section>
-
-            <section class="card card-section">
-                <div class="section-heading">
-                    <h2>Discover people</h2>
-                </div>
-                {% if profiles %}
-                    <div class="person-list">
-                        {% for person in profiles %}
-                            <article class="person">
-                                <div class="person-avatar"><img src="{{ person.avatar_url }}"></div>
-                                <div class="person-name"><a href="{% url 'core:global_profile' person.id %}" style="text-decoration:none;" > {{ person.name }}</a></div>
-                                <a class="btn btn-small" href="{% url 'core:send' person.user_id %}">Connect</a>
-                            </article>
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    <p class="empty">No more people to discover right now.</p>
-                {% endif %}
-            </section>
+        <div class="stats">
+          <div class="stat"><strong>{{ connections }}</strong><span>Connections</span></div>
+          <div class="stat"><strong>{{ requests|length }}</strong><span>Requests</span></div>
         </div>
+      </section>
 
-        <aside class="side-column">
-            <section class="card card-section">
-                <div class="section-heading">
-                    <h2>Connection requests</h2>
-                </div>
-                {% if requests %}
-                    {% for req in requests %}
-                        <div class="request">
-                            <div>
-                                <div class="request-name"><a href="{% url 'core:global_profile' req.sender_id %}" style="text-decoration:none;" > {{ req.sender.username }}</a></div>
-                                <div class="meta">Sent you a connection request</div>
-                            </div>
-                            <div class="request-actions">
-                                <a class="btn btn-primary btn-small" href="{% url 'core:accept_req' req.id %}">Accept</a>
-                                <a class="btn btn-small" href="{% url 'core:reject_req' req.id %}">Ignore</a>
-                            </div>
-                        </div>
-                    {% endfor %}
-                {% else %}
-                    <p class="empty">You're all caught up. No pending requests.</p>
-                {% endif %}
-            </section>
+      <section class="card card-section">
+        <div class="section-title"><h2>Discover people</h2></div>
+        {% if profiles %}
+          <div class="people">
+            {% for person in profiles %}
+              <article class="person">
+                <img class="avatar" src="{{ person.avatar_url }}" alt="{{ person.name }}">
+                <div class="person-info"><a href="{% url 'core:global_profile' person.user_id %}">{{ person.name }}</a></div>
+                <a class="btn btn-soft btn-small" href="{% url 'core:send' person.user_id %}">Connect</a>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}<p class="empty">No more people to discover right now.</p>{% endif %}
+      </section>
+    </div>
 
-            <section class="card card-section">
-                <div class="section-heading">
-                    <h2>Connections</h2>
-                </div>
-                {% if privet %}
-                    <p class="connections-link">{{ connections }}</p>
-                {% else %}
-                    <a class="connections-link" href="{% url 'core:user_conn' profile.user_id %}">View {{ connections }} connection{{ connections|pluralize }}</a>
-                {% endif %}
-            </section>
-        </aside>
-    </main>
-</body>
-</html>
+    <aside class="profile-side">
+      <section class="card card-section">
+        <div class="section-title"><h2>Connection requests</h2></div>
+        {% if requests %}
+          {% for req in requests %}
+            <div class="request">
+              <div><a class="request-name" href="{% url 'core:global_profile' req.sender.user_id %}">{{ req.sender.name }}</a><div class="muted" style="font-size:13px">Sent you a connection request</div></div>
+              <div class="request-actions">
+                <a class="btn btn-primary btn-small" href="{% url 'core:accept_req' req.id %}">Accept</a>
+                <a class="btn btn-small" href="{% url 'core:reject_req' req.id %}">Ignore</a>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}<p class="empty">You're all caught up. No pending requests.</p>{% endif %}
+      </section>
+      <section class="card card-section">
+        <div class="section-title"><h2>Connections</h2></div>
+        {% if privet %}
+          <p class="muted">This profile's connections are private.</p>
+        {% else %}
+          <a class="connections-count" href="{% url 'core:user_conn' profile.user_id %}">{{ connections }} connection{{ connections|pluralize }}</a>
+        {% endif %}
+      </section>
+    </aside>
+  </div>
+</main>
+{% endblock %}

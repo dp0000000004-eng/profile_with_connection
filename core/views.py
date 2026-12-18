@@ -1,12 +1,12 @@
 from django.contrib.auth import login
-from django.contrib.auth.decorators import login_required, user_passes_test
-from django.http import HttpResponse
+from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.db import transaction
-
 from .forms import ProfileEditForm, UserAccountCreationForm
 from .models import Profile, ConnectionRequest
-
+from django.core.paginator import Paginator, Page, EmptyPage
+from .paginators import Paginators as Pagination
 
 def main(request):
     return HttpResponse("<h1>Hello, World</h1>")
@@ -30,66 +30,66 @@ def signup(request):
 def user_profile(request):
 
     profile = get_object_or_404(Profile, user=request.user)
-    
-    connections =  profile.connections.all().count()
-    profiles = list(Profile.objects.all())
-    profiles.remove(profile)
-    CN = list(ConnectionRequest.objects.filter(sender_id=profile.id).values_list('recipient_id', flat=True))
-    requests_user_sent = list(Profile.objects.filter(id__in=CN))
-    print(requests_user_sent)
-    
-    for reqs in requests_user_sent:
-        profiles.remove(reqs)
+    connections = profile.connections.count()
+    excluded_ids = {profile.id}
+    excluded_ids.update(profile.connections.values_list("id", flat=True))
+    excluded_ids.update(ConnectionRequest.objects.filter(
+        sender=profile, status=ConnectionRequest.Status.PENDING
+    ).values_list("recipient_id", flat=True))
+    excluded_ids.update(ConnectionRequest.objects.filter(
+        recipient=profile, status=ConnectionRequest.Status.PENDING
+    ).values_list("sender_id", flat=True))
+    profiles = Profile.objects.exclude(id__in=excluded_ids)
+    requests = ConnectionRequest.objects.filter(
+        recipient=profile, status=ConnectionRequest.Status.PENDING
+    ).select_related("sender")
 
-    
-
-    privet = False
-
-    if profile.privet == True:
-        privet = True
-
-    user_avatar = profile.avatar_url
-    print(user_avatar)
-
-    requests = ConnectionRequest.objects.filter(recipient=profile, status=ConnectionRequest.Status.PENDING).select_related("sender")
-    
-    return render(request, "core/profile.html", {"profile": profile, "profiles":profiles, 
-                                                 "requests":requests, "connections":connections, 
-                                                 "privet":privet, "user_avatar":user_avatar})
+    return render(request, "core/profile.html", {
+        "profile": profile,
+        "profiles": profiles,
+        "requests": requests,
+        "connections": connections,
+        "privet": profile.privet,
+        "user_avatar": profile.avatar_url,
+    })
 
 
+@login_required
 def global_profile(request, user_id):
+    profile = get_object_or_404(Profile, user_id=user_id)
+    if profile.user_id == request.user.id:
+        return redirect("core:user_profile")
 
-    profile = get_object_or_404(Profile, user=user_id)
-        
-    connections =  profile.connections.all().count()
-    profiles = list(Profile.objects.all())
-    profiles.remove(profile)
-    CN = list(ConnectionRequest.objects.filter(sender_id=profile.id).values_list('recipient_id', flat=True))
-    requests_user_sent = list(Profile.objects.filter(id__in=CN))
-    
-    for reqs in requests_user_sent:
-        profiles.remove(reqs)
+    viewer = request.user.profile
+    is_connected = profile.connections.filter(id=viewer.id).exists()
+    outgoing_request = ConnectionRequest.objects.filter(
+        sender=viewer, recipient=profile, status=ConnectionRequest.Status.PENDING
+    ).first()
+    incoming_request = ConnectionRequest.objects.filter(
+        sender=profile, recipient=viewer, status=ConnectionRequest.Status.PENDING
+    ).first()
 
-    privet = False
-
-    if profile.privet == True:
-        privet = True
-
-    user_avatar = profile.avatar_url
-    print(user_avatar)
-
-    requests = ConnectionRequest.objects.filter(recipient=profile, status=ConnectionRequest.Status.PENDING).select_related("sender")
-    
-    return render(request, "core/profile.html", {"profile": profile, "profiles":profiles, 
-                                                    "requests":requests, "connections":connections, 
-                                                    "privet":privet, "user_avatar":user_avatar})
+    return render(request, "core/public_profile.html", {
+        "profile": profile,
+        "connections": profile.connections.count(),
+        "is_connected": is_connected,
+        "outgoing_request": outgoing_request,
+        "incoming_request": incoming_request,
+    })
 
 
 def public_profile_user_conn(request, user_id):
     profile = get_object_or_404(Profile, user=user_id)
-    connections =  profile.connections.all()
-    return render(request, "core/connection.html", {"connections":connections})
+    if not request.user.is_authenticated:
+        return redirect("core:login")
+    if (
+        profile.privet
+        and profile.user_id != request.user.id
+        and not profile.connections.filter(id=request.user.profile.id).exists()
+    ):
+        return HttpResponseForbidden("This profile's connections are private.")
+    connections = profile.connections.all()
+    return render(request, "core/connection.html", {"connections": connections})
 
 
 
@@ -98,7 +98,6 @@ def public_profile_user_conn(request, user_id):
 
 
 @login_required
-@user_passes_test(lambda user: user.is_staff)
 def edit_profile(request):
     profile = get_object_or_404(Profile, user=request.user)
     form = ProfileEditForm(request.POST or None, instance=profile)
@@ -137,4 +136,18 @@ def profiles(request):
     # profiles = Profile.objects.filter
     return HttpResponse("Ok")
 
+def discover_profiles(request):
+    page = 1
 
+    if request.method == "POST":
+        page += 1
+        
+    profiles = Profile.objects.all()
+    paginator = Paginator(profiles, per_page=Pagination.max_limit)
+
+    try:
+        profiles = paginator.page(number=page)
+    except EmptyPage:
+        profiles = []
+
+    return render(request, "core/search.html", {"profiles": profiles})
