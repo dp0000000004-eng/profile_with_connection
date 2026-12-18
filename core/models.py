@@ -2,6 +2,7 @@ from django.core.exceptions import ValidationError
 from django.conf import settings
 from django.db import models, transaction
 from django.db.models import F, Q
+from django.templatetags.static import static
 
 
 class Profile(models.Model):
@@ -56,6 +57,10 @@ class Profile(models.Model):
     @property
     def email(self):
         return self.user.email
+
+    @property
+    def avatar_url(self):
+        return static(f"avatars/{self.profile_pic}.png")
 
     def __str__(self):
         return self.username
