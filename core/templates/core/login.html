@@ -1,18 +1,25 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    <form  method="POST">
-        {% csrf_token %}
-        <label>Username</label>
-        <input type="text" name="username" placeholder="Username">
-        <label>password</label>
-        <input type="password" name="password" placeholder="Password">
-        <input type="submit">
-    </form>
-</body>
-</html>
+{% extends "core/base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<main class="auth-shell">
+    <section class="card auth-card">
+        <h1>Welcome back</h1>
+        <p class="muted">Sign in to continue to your profile.</p>
+        {% if form.non_field_errors %}<div class="errorlist">{{ form.non_field_errors }}</div>{% endif %}
+        <form method="post">
+            {% csrf_token %}
+            {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+            <div class="form-field">
+                <label for="id_username">Username</label>
+                <input id="id_username" type="text" name="username" autocomplete="username" required autofocus>
+            </div>
+            <div class="form-field">
+                <label for="id_password">Password</label>
+                <input id="id_password" type="password" name="password" autocomplete="current-password" required>
+            </div>
+            <button class="btn btn-primary btn-full" type="submit">Sign in</button>
+        </form>
+        <p class="auth-footer">New here? <a href="{% url 'core:signup' %}">Create an account</a></p>
+    </section>
+</main>
+{% endblock %}

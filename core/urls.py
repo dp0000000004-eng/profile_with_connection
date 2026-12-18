@@ -20,5 +20,6 @@ urlpatterns = [
     path("accept-request/<int:req_id>", views.accept_request, name="accept_req"),
     path("reject-request/<int:req_id>", views.reject_request, name="reject_req"),
     path('your-profile/global-profile/<int:user_id>', views.global_profile, name="global_profile"),
+    path('users-discover/', views.discover_profiles, name="dicover"),
     path('--', views.profiles, name="ck"),
 ]
