@@ -45,14 +45,20 @@ def user_profile(request):
     if profile.privet == True:
         privet = True
 
+    user_avatar = profile.avatar_url
+    print(user_avatar)
+
     requests = ConnectionRequest.objects.filter(recipient=profile, status=ConnectionRequest.Status.PENDING).select_related("sender")
     
-    return render(request, "core/profile.html", {"profile": profile, "profiles":profiles, "requests":requests, "connections":connections, "privet":privet})
+    return render(request, "core/profile.html", {"profile": profile, "profiles":profiles, 
+                                                 "requests":requests, "connections":connections, 
+                                                 "privet":privet, "user_avatar":user_avatar})
 
 def public_profile_user_conn(request, user_id):
     profile = get_object_or_404(Profile, user=user_id)
     connections =  profile.connections.all()
     return render(request, "core/connection.html", {"connections":connections})
+
 
 
 # def login__view(request):
@@ -96,8 +102,7 @@ def reject_request(request, req_id):
     return redirect("core:user_profile")
 
 def profiles(request):
-    profiles = list(Profile.objects.all()).remove("")
-    print(profiles)
+    # profiles = Profile.objects.filter
     return HttpResponse("Ok")
 
 
