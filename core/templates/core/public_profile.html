@@ -39,8 +39,10 @@
       <p class="public-bio">{% if profile.bio %}{{ profile.bio }}{% else %}<span class="muted">This person hasn't added a bio yet.</span>{% endif %}</p>
       <div class="public-stats">
         <div class="public-stat"><strong>{{ connections }}</strong><span>Connections</span></div>
-        {% if not profile.privet or is_connected or profile.user_id == request.user.id %}
+        {% if not profile.privet or profile.user_id == request.user.id %}
           <a class="public-stat" style="text-decoration:none" href="{% url 'core:user_conn' profile.user_id %}"><strong>View</strong><span>Connection list</span></a>
+          {% else %}
+          <p class="public-stat">This account is privet</p>
         {% endif %}
       </div>
     </div>

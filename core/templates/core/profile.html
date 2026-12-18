@@ -85,11 +85,7 @@
       </section>
       <section class="card card-section">
         <div class="section-title"><h2>Connections</h2></div>
-        {% if privet %}
-          <p class="muted">This profile's connections are private.</p>
-        {% else %}
           <a class="connections-count" href="{% url 'core:user_conn' profile.user_id %}">{{ connections }} connection{{ connections|pluralize }}</a>
-        {% endif %}
       </section>
     </aside>
   </div>
