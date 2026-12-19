@@ -10,6 +10,7 @@ from django.core.paginator import Paginator, Page, EmptyPage
 from .paginators import Paginators as Pagination
 from django.contrib import messages
 from django.contrib.auth import authenticate, login
+from .models import Post, PostComment
 
 def main(request):
     return HttpResponse("<h1>Hello, World</h1>")
@@ -21,11 +22,14 @@ def login_view(request):
         password = request.POST.get('password')
 
         user = authenticate(username=username, password=password)
+        if user is None:
+            messages.error(request, message="Invalid Credentials")
         if user is not None and user.profile.banned != True:
             login(request, user)
             return redirect("core:user_profile")
         
         messages.error(request, message="Your account is banned")
+    
 
     return render(request, "core/login.html")
 
@@ -62,6 +66,12 @@ def user_profile(request):
         recipient=profile, status=ConnectionRequest.Status.PENDING
     ).select_related("sender")
     login_streak = profile.login_streak
+    posts = Post.objects.select_related('by').filter(by=profile)
+    print(posts)
+    if profile.user.is_staff:
+        user_avatar = profile.admin_profile
+    else:
+        user_avatar = profile.avatar_url
 
     return render(request, "core/profile.html", {
         "profile": profile,
@@ -69,8 +79,9 @@ def user_profile(request):
         "requests": requests,
         "connections": connections,
         "privet": profile.privet,
-        "user_avatar": profile.avatar_url,
+        "user_avatar": user_avatar,
         "login_streak":login_streak,
+        "posts":posts
     })
 
 
@@ -135,8 +146,13 @@ def send_request(request, res_id):
     sender = Profile.objects.get(user_id=request.user.id)
     recipient = Profile.objects.get(user_id=res_id)
 
+    if recipient.banned:
+        messages.error(request, message="This account is banned")
+        return redirect("core:user_profile")
+
     try:
         conn_request = ConnectionRequest()
+
 
         conn_request.sender=sender
         conn_request.recipient=recipient
@@ -178,3 +194,5 @@ def discover_profiles(request):
         profiles = []
 
     return render(request, "core/search.html", {"profiles": profiles})
+
+

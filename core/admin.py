@@ -1,6 +1,9 @@
 from django.contrib import admin
 
-from .models import ConnectionRequest, Profile
+from .models import ConnectionRequest, Profile, Post, PostComment
+
+admin.site.register(Post)
+admin.site.register(PostComment)
 
 
 @admin.register(Profile)

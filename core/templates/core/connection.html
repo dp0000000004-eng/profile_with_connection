@@ -19,7 +19,13 @@
       <div class="connections-grid">
         {% for person in connections %}
           <article class="card connection-card">
-            <img class="avatar" src="{{ person.avatar_url }}" alt="{{ person.name }}">
+            {% if person.user.is_staff %}
+              <img class="avatar" src="{{ person.admin_profile }}" alt="{{ person.name }}">
+            {% else %}
+              <img class="avatar" src="{{ person.avatar_url }}" alt="{{ person.name }}">
+
+            {% endif %}
+
             <div>
               <a class="name" href="{% url 'core:global_profile' person.user_id %}">{{ person.name }}</a>
               <p class="role muted">{{ person.get_role_display }}</p>
