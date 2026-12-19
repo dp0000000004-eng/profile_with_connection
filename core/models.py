@@ -2,6 +2,8 @@ from django.core.exceptions import ValidationError
 from django.conf import settings
 from django.db import models, transaction
 from django.db.models import F, Q
+from django.utils import timezone
+from datetime import timedelta
 from django.templatetags.static import static
 
 
@@ -39,6 +41,7 @@ class Profile(models.Model):
     )
     bio = models.CharField(max_length=500, blank=True)
     login_streak = models.PositiveIntegerField(default=0)
+    last_seen = models.DateField(null=True, blank=True)
     connections = models.ManyToManyField("self", symmetrical=True, blank=True)
     requests = models.ManyToManyField(
         "self",
@@ -64,6 +67,17 @@ class Profile(models.Model):
 
     def __str__(self):
         return self.username
+
+    def update_streak(self):
+        today = timezone.localdate()
+        if self.last_seen == today:
+            return  
+        if self.last_seen == today - timedelta(days=1):
+            self.login_streak += 1 
+        else:
+            self.login_streak = 1   
+        self.last_seen = today
+        self.save(update_fields=["login_streak", "last_seen"])
 
 
 

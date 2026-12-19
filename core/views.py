@@ -43,6 +43,7 @@ def user_profile(request):
     requests = ConnectionRequest.objects.filter(
         recipient=profile, status=ConnectionRequest.Status.PENDING
     ).select_related("sender")
+    login_streak = profile.login_streak
 
     return render(request, "core/profile.html", {
         "profile": profile,
@@ -51,6 +52,7 @@ def user_profile(request):
         "connections": connections,
         "privet": profile.privet,
         "user_avatar": profile.avatar_url,
+        "login_streak":login_streak,
     })
 
 
@@ -135,6 +137,8 @@ def reject_request(request, req_id):
 def profiles(request):
     # profiles = Profile.objects.filter
     return HttpResponse("Ok")
+
+
 
 def discover_profiles(request):
     page = 1
