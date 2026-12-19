@@ -52,6 +52,7 @@ class Profile(models.Model):
         blank=True,
     )
     privet = models.BooleanField(default=False)
+    banned = models.BooleanField(default=False)
 
     @property
     def username(self):
@@ -148,3 +149,10 @@ class ConnectionRequest(models.Model):
 
         self.status = self.Status.DECLINED
         self.save(update_fields=("status", ))
+
+
+
+class Post(models.Model):
+    by = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name="user_post")
+    text = models.CharField(null=True, blank=True)
+    posted_at = models.DateTimeField(auto_now_add=True)

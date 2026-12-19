@@ -3,13 +3,31 @@ from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.db import transaction
+from django.db import IntegrityError
 from .forms import ProfileEditForm, UserAccountCreationForm
 from .models import Profile, ConnectionRequest
 from django.core.paginator import Paginator, Page, EmptyPage
 from .paginators import Paginators as Pagination
+from django.contrib import messages
+from django.contrib.auth import authenticate, login
 
 def main(request):
     return HttpResponse("<h1>Hello, World</h1>")
+
+def login_view(request):
+
+    if request.method == "POST":
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+
+        user = authenticate(username=username, password=password)
+        if user is not None and user.profile.banned != True:
+            login(request, user)
+            return redirect("core:user_profile")
+        
+        messages.error(request, message="Your account is banned")
+
+    return render(request, "core/login.html")
 
 
 def signup(request):
@@ -73,6 +91,7 @@ def global_profile(request, user_id):
 
     return render(request, "core/public_profile.html", {
         "profile": profile,
+        "banned":profile.banned,
         "connections": profile.connections.count(),
         "is_connected": is_connected,
         "outgoing_request": outgoing_request,
@@ -115,12 +134,16 @@ def edit_profile(request):
 def send_request(request, res_id):
     sender = Profile.objects.get(user_id=request.user.id)
     recipient = Profile.objects.get(user_id=res_id)
-    conn_request = ConnectionRequest()
 
-    conn_request.sender=sender
-    conn_request.recipient=recipient
-    conn_request.save()
-    return redirect("core:user_profile")
+    try:
+        conn_request = ConnectionRequest()
+
+        conn_request.sender=sender
+        conn_request.recipient=recipient
+        conn_request.save()
+        return redirect("core:user_profile")
+    except IntegrityError:
+        return messages.error(request, message="You are rejected to the user")
 
 def accept_request(request, req_id):
     print(request.user.profile.id, req_id)
