@@ -1,5 +1,5 @@
 {% extends "core/base.html" %}
-{% block title %}{{ profile.name }}{% endblock %}
+{% block title %}{% if banned %}**********{% else %}{{ profile.name }}{% endif %}{% endblock %}
 {% block extra_head %}
 <style>
 .public-profile{max-width:820px}
@@ -9,23 +9,40 @@
 .public-meta{color:var(--muted);font-size:14px}.public-bio{margin:20px 0 0;padding-top:20px;border-top:1px solid var(--line);color:#475569;line-height:1.7}
 .public-stats{display:flex;gap:28px;margin-top:22px}.public-stat strong{display:block;font-size:20px}.public-stat span{color:var(--muted);font-size:13px}
 .status-badge{display:inline-flex;padding:7px 11px;border-radius:999px;background:var(--soft);color:var(--brand-dark);font-size:13px;font-weight:750}
+.banned-profile .public-cover{background:linear-gradient(120deg,#450a0a,#7f1d1d 58%,#991b1b)}
+.banned-profile .public-avatar{filter:grayscale(1);opacity:.72}
+.banned-profile .public-heading h1,.banned-profile .role,.banned-profile .public-bio,.banned-profile .public-stat strong,.banned-profile .public-stat span{letter-spacing:.08em}
+.banned-profile .public-bio{color:#7f1d1d}
+.banned-badge{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
 @media(max-width:620px){.public-heading{display:block}.public-heading .btn{margin-top:14px}.public-cover{height:145px}.public-body{padding:0 20px 24px}.public-avatar{width:112px;height:112px;margin-top:-56px}}
 </style>
 {% endblock %}
 {% block content %}
-<main class="page public-profile">
+<main class="page public-profile{% if banned %} banned-profile{% endif %}">
   <section class="card">
     <div class="public-cover"></div>
     <div class="public-body">
-      <img class="public-avatar" src="{{ profile.avatar_url }}" alt="{{ profile.name }}">
+      {% if banned %}
+        <img class="public-avatar" src="{{ profile.avatar_url }}" alt="**********">
+      {% else %}
+        <img class="public-avatar" src="{{ profile.avatar_url }}" alt="{{ profile.name }}">
+      {% endif %}
       <div class="public-heading">
         <div>
-          <h1>{{ profile.name }}</h1>
-          <div class="role">{{ profile.get_role_display }}</div>
+          {% if banned %}
+            <h1>**********</h1>
+            <div class="role">**********</div>
+          {% else %}
+            <h1>{{ profile.name }}</h1>
+            <div class="role">{{ profile.get_role_display }}</div>
+          {% endif %}
           <div class="public-meta">@{{ profile.username }}</div>
+          {% if profile.email %}<div class="public-meta">{{ profile.email }}</div>{% endif %}
         </div>
         <div>
-          {% if is_connected %}
+          {% if banned %}
+            <span class="status-badge banned-badge">Banned account</span>
+          {% elif is_connected %}
             <span class="status-badge">Connected</span>
           {% elif incoming_request %}
             <a class="btn btn-primary" href="{% url 'core:accept_req' incoming_request.id %}">Accept request</a>
@@ -36,13 +53,25 @@
           {% endif %}
         </div>
       </div>
-      <p class="public-bio">{% if profile.bio %}{{ profile.bio }}{% else %}<span class="muted">This person hasn't added a bio yet.</span>{% endif %}</p>
+      <p class="public-bio">
+        {% if banned %}
+          **********
+        {% elif profile.bio %}
+          {{ profile.bio }}
+        {% else %}
+          <span class="muted">This person hasn't added a bio yet.</span>
+        {% endif %}
+      </p>
       <div class="public-stats">
-        <div class="public-stat"><strong>{{ connections }}</strong><span>Connections</span></div>
-        {% if not profile.privet or profile.user_id == request.user.id %}
-          <a class="public-stat" style="text-decoration:none" href="{% url 'core:user_conn' profile.user_id %}"><strong>View</strong><span>Connection list</span></a>
+        {% if banned %}
+          <div class="public-stat"><strong>**********</strong><span>Connections</span></div>
+        {% else %}
+          <div class="public-stat"><strong>{{ connections }}</strong><span>Connections</span></div>
+          {% if not profile.privet or profile.user_id == request.user.id %}
+            <a class="public-stat" style="text-decoration:none" href="{% url 'core:user_conn' profile.user_id %}"><strong>View</strong><span>Connection list</span></a>
           {% else %}
-          <p class="public-stat">This account is privet</p>
+            <p class="public-stat">This account is privet</p>
+          {% endif %}
         {% endif %}
       </div>
     </div>
