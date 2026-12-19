@@ -41,7 +41,7 @@
             <div>
               <h1>{{ profile.name }}</h1>
               <p class="role">{{ profile.get_role_display }}</p>
-              <div class="muted">@{{ profile.username }} &bull; {{ profile.email }}</div>
+              <div class="muted">@{{ profile.username }} &bull;<a href="mailto:{{ profile.email }}" style="text-decoration:none"> {{ profile.email }}</a></div>
             </div>
           </div>
           <p class="profile-bio">{% if profile.bio %}{{ profile.bio }}{% else %}<span class="muted">No bio has been added yet.</span>{% endif %}</p>
