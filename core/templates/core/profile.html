@@ -89,7 +89,7 @@
           {% if login_streak < 5 %}
             <p><span></span>Streak {{ login_streak }}</p>
           {% endif %}
-          <!--  -->
+          <button style="font-size: 30px; width:30px; height: 30px; border: none; border-radius: 50%; cursor: pointer;"><a href="{% url 'core:user_post' profile.id %}"> +</a></button>
 
         </div>
         <div class="stats">
@@ -137,7 +137,7 @@
       </section>
       <section class="card card-section">
         <div class="section-title"><h2>Connections</h2></div>
-        <!--  -->
+          <a class="connections-count" href="{% url 'core:user_conn' profile.user_id %}">{{ connections }} connection{{ connections|pluralize }}</a>
       </section>
 
 
