@@ -13,6 +13,11 @@ from .paginators import Paginators as Pagination
 from django.contrib import messages
 from django.contrib.auth import authenticate, login
 from .models import Post, PostComment
+from rest_framework.response import Response
+from rest_framework.decorators import api_view, renderer_classes
+from rest_framework.renderers import JSONRenderer, TemplateHTMLRenderer
+
+
 
 def main(request):
     return HttpResponse("<h1>Hello, World</h1>")
@@ -50,6 +55,8 @@ def signup(request):
     return render(request, "core/signup.html", {"form": form})
 
 
+@api_view(['GET'])
+@renderer_classes([TemplateHTMLRenderer, JSONRenderer])
 @login_required
 def user_profile(request):
 
@@ -96,7 +103,7 @@ def user_profile(request):
     else:
         user_avatar = profile.avatar_url
 
-    return render(request, "core/profile.html", {
+    return Response({
         "profile": profile,
         "profiles": profiles,
         "requests": requests,
@@ -105,7 +112,9 @@ def user_profile(request):
         "user_avatar": user_avatar,
         "login_streak":login_streak,
         "posts":posts
-    })
+    },
+    template_name= "core/profile.html"
+    )
 
 
 @login_required
@@ -122,6 +131,8 @@ def global_profile(request, user_id):
     incoming_request = ConnectionRequest.objects.filter(
         sender=profile, recipient=viewer, status=ConnectionRequest.Status.PENDING
     ).first()
+    posts = Post.objects.select_related('by').filter(by=profile)
+    print(posts)
 
     return render(request, "core/public_profile.html", {
         "profile": profile,
@@ -130,6 +141,7 @@ def global_profile(request, user_id):
         "is_connected": is_connected,
         "outgoing_request": outgoing_request,
         "incoming_request": incoming_request,
+        "posts":posts,
     })
 
 
@@ -254,3 +266,33 @@ def user_post(request, profile_id):
 
 
     return render(request, "core/post.html")
+
+def like_post(request, post_id):
+    profile = Profile.objects.get(user_id=request.user.id)
+    post = Post.objects.get(id=post_id)
+
+    if profile in post.like_by.all():
+        post.like_by.remove(profile)
+        post.like = max(post.like - 1, 0)
+    else:
+        post.like_by.add(profile)
+        post.like += 1
+
+    post.save()
+    return redirect(request.META.get("HTTP_REFERER") or "core:user_profile")
+
+
+
+def dislike_post(request, post_id):
+    profile = Profile.objects.get(user_id=request.user.id)
+    post = Post.objects.get(id=post_id)
+
+    if profile in post.like_by.all():
+        post.like_by.remove(profile)
+        post.like = max(post.like - 1, 0)
+
+    else:
+        post.dislike += 1
+
+    post.save()
+    return redirect(request.META.get("HTTP_REFERER") or "core:user_profile")

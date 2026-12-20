@@ -7,6 +7,8 @@ from datetime import timedelta
 from django.templatetags.static import static
 
 
+
+
 class Profile(models.Model):
     class Role(models.TextChoices):
         STUDENT = "student", "Student"
@@ -163,6 +165,7 @@ class Post(models.Model):
     posted_at = models.DateTimeField(auto_now_add=True)
     like = models.PositiveIntegerField(default=0)
     dislike = models.PositiveIntegerField(default=0)
+    like_by = models.ManyToManyField(Profile, related_name="liked_by", blank=True)
 
 
     def __str__(self):
