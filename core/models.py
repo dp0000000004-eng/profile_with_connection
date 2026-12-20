@@ -180,3 +180,7 @@ class PostComment(models.Model):
 
     def __str__(self):
         return f"{self.by} -> {self.to}"
+
+
+class PersonalChat(models.Model):
+    ...

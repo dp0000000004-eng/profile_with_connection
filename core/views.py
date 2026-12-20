@@ -217,3 +217,16 @@ def discover_profiles(request):
     return render(request, "core/search.html", {"profiles": profiles})
 
 
+def user_post(request, profile_id):
+
+    if request.method == "POST":
+        by = Profile.objects.get(id=profile_id)
+        message = request.POST.get('message')
+        post = Post()
+        post.by = by
+        post.text = message
+        post.save()
+        return redirect("core:user_profile")
+
+
+    return render(request, "core/post.html")
