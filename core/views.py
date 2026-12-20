@@ -19,9 +19,6 @@ from rest_framework.renderers import JSONRenderer, TemplateHTMLRenderer
 
 
 
-def main(request):
-    return HttpResponse("<h1>Hello, World</h1>")
-
 def login_view(request):
 
     if request.method == "POST":
@@ -116,7 +113,8 @@ def user_profile(request):
     template_name= "core/profile.html"
     )
 
-
+@api_view(['GET'])
+@renderer_classes([TemplateHTMLRenderer, JSONRenderer])
 @login_required
 def global_profile(request, user_id):
     profile = get_object_or_404(Profile, user_id=user_id)
@@ -134,7 +132,7 @@ def global_profile(request, user_id):
     posts = Post.objects.select_related('by').filter(by=profile)
     print(posts)
 
-    return render(request, "core/public_profile.html", {
+    return Response( {
         "profile": profile,
         "banned":profile.banned,
         "connections": profile.connections.count(),
@@ -142,9 +140,12 @@ def global_profile(request, user_id):
         "outgoing_request": outgoing_request,
         "incoming_request": incoming_request,
         "posts":posts,
-    })
+    },
+    template_name="core/public_profile.html"
+    )
 
-
+@api_view(['GET'])
+@renderer_classes([TemplateHTMLRenderer, JSONRenderer])
 def public_profile_user_conn(request, user_id):
     profile = get_object_or_404(Profile, user=user_id)
     if not request.user.is_authenticated:
@@ -156,7 +157,7 @@ def public_profile_user_conn(request, user_id):
     ):
         return HttpResponseForbidden("This profile's connections are private.")
     connections = profile.connections.all()
-    return render(request, "core/connection.html", {"connections": connections})
+    return Response( {"connections": connections}, template_name="core/connection.html")
 
 
 
@@ -196,24 +197,23 @@ def send_request(request, res_id):
     except IntegrityError:
         return messages.error(request, message="You are rejected to the user")
 
+
+# NEED REVERSE URL CORRECTION
 def accept_request(request, req_id):
     print(request.user.profile.id, req_id)
     req = ConnectionRequest.objects.get(id=req_id, recipient_id=request.user.profile.id)
     req.accept()
-    return redirect("core:user_profile")
+    return redirect(request.META.get("HTTP_REFERER") or "core:user_profile")
 
 def reject_request(request, req_id):
     req = ConnectionRequest.objects.get(id=req_id, recipient_id=request.user.profile.id)
     print(req)
     req.reject()
-    return redirect("core:user_profile")
-
-def profiles(request):
-    # profiles = Profile.objects.filter
-    return HttpResponse("Ok")
+    return redirect(request.META.get("HTTP_REFERER") or "core:user_profile")
 
 
-
+@api_view(['GET'])
+@renderer_classes([TemplateHTMLRenderer, JSONRenderer])
 def discover_profiles(request):
     query = request.GET.get("q", "").strip()
     profiles = Profile.objects.select_related("user").all().order_by("id")
@@ -247,10 +247,11 @@ def discover_profiles(request):
             "has_next": profiles_page.has_next(),
         })
 
-    return render(request, "core/search.html", {
+    return Response( {
         "profiles": profiles_page,
         "query": query,
-    })
+    }, template_name="core/search.html"
+    )
 
 
 def user_post(request, profile_id):
