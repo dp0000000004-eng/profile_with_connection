@@ -1,9 +1,11 @@
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponse, HttpResponseForbidden
+from django.http import HttpResponse, HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.db import transaction
 from django.db import IntegrityError
+from django.db.models import Q
+from django.urls import reverse
 from .forms import ProfileEditForm, UserAccountCreationForm
 from .models import Profile, ConnectionRequest
 from django.core.paginator import Paginator, Page, EmptyPage
@@ -201,20 +203,42 @@ def profiles(request):
 
 
 def discover_profiles(request):
-    page = 1
+    query = request.GET.get("q", "").strip()
+    profiles = Profile.objects.select_related("user").all().order_by("id")
 
-    if request.method == "POST":
-        page += 1
-        
-    profiles = Profile.objects.all()
+    if query:
+        profiles = profiles.filter(
+            Q(name__icontains=query)
+            | Q(user__username__icontains=query)
+            | Q(role__icontains=query)
+            | Q(bio__icontains=query)
+        )
+
     paginator = Paginator(profiles, per_page=Pagination.max_limit)
+    profiles_page = paginator.get_page(request.GET.get("page", 1))
 
-    try:
-        profiles = paginator.page(number=page)
-    except EmptyPage:
-        profiles = []
+    if request.GET.get("format") == "json":
+        results = []
+        for profile in profiles_page:
+            results.append({
+                "name": profile.name,
+                "username": profile.username,
+                "role": profile.get_role_display(),
+                "avatar": profile.admin_profile if profile.user.is_staff else profile.avatar_url,
+                "url": reverse("core:global_profile", args=[profile.user_id]),
+            })
+        return JsonResponse({
+            "profiles": results,
+            "page": profiles_page.number,
+            "num_pages": paginator.num_pages,
+            "has_previous": profiles_page.has_previous(),
+            "has_next": profiles_page.has_next(),
+        })
 
-    return render(request, "core/search.html", {"profiles": profiles})
+    return render(request, "core/search.html", {
+        "profiles": profiles_page,
+        "query": query,
+    })
 
 
 def user_post(request, profile_id):
