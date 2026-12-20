@@ -62,12 +62,33 @@ def user_profile(request):
         recipient=profile, status=ConnectionRequest.Status.PENDING
     ).values_list("sender_id", flat=True))
     profiles = Profile.objects.exclude(id__in=excluded_ids)
+
+    page = 1
+    paginator = Paginator(profiles, per_page=Pagination.max_limit)
+    try :
+        profiles = paginator.page(number=page)
+    except EmptyPage:
+        profiles = []
+
     requests = ConnectionRequest.objects.filter(
         recipient=profile, status=ConnectionRequest.Status.PENDING
     ).select_related("sender")
+
+    paginator = Paginator(requests, per_page=Pagination.max_limit)
+    try:
+        requests = paginator.page(number=page)
+    except EmptyPage:
+        request = []
+
     login_streak = profile.login_streak
     posts = Post.objects.select_related('by').filter(by=profile)
-    print(posts)
+
+    paginator = Paginator(posts, per_page=Pagination.max_limit)
+    try:
+        posts = paginator.page(number=page)
+    except EmptyPage:
+        posts = []
+
     if profile.user.is_staff:
         user_avatar = profile.admin_profile
     else:
