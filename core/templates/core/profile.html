@@ -61,8 +61,20 @@
 .local-comment { margin:0; padding:8px 12px; border-radius:10px; background:#f8fafc; color:#334155; }
 @keyframes likePop { 0%{transform:scale(.8) rotate(-8deg)} 55%{transform:scale(1.22) rotate(7deg)} 100%{transform:scale(1) rotate(0)} }
 @keyframes sparkle { 0%{opacity:1;transform:scale(.35)} 100%{opacity:0;transform:scale(1.55) translateY(-8px)} }
-@media(max-width:860px){.profile-layout{grid-template-columns:1fr}.profile-side{grid-row:1}}
+@media(max-width:860px){
+  .profile-layout{display:flex;flex-direction:column}
+  .profile-main{display:contents}
+  .profile-main>.profile-hero{order:1}
+  .profile-side{order:2;grid-row:auto;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .profile-main>.card-section{order:3}
+  .profile-layout>.card-section{order:4}
+}
 @media(max-width:620px){.profile-name-row{display:block}.people{grid-template-columns:1fr}.cover{height:140px}.profile-content{padding-left:18px;padding-right:18px}.profile-avatar{width:108px;height:108px;margin-top:-54px}.request{align-items:flex-start;flex-direction:column}.stats{padding-left:18px}}
+@media(max-width:620px){
+  .profile-side{grid-template-columns:1fr}
+  .profile-layout{gap:14px}
+  .profile-layout>.card-section,.profile-side .card-section{padding:16px}
+}
 @media (prefers-reduced-motion:reduce){.post-action,.post-action.like.just-liked{animation:none}.post-action.like.just-liked::before,.post-action.like.just-liked::after{display:none}}
 </style>
 {% endblock %}
@@ -137,7 +149,12 @@
       </section>
       <section class="card card-section">
         <div class="section-title"><h2>Connections</h2></div>
+          {% if connections %}
           <a class="connections-count" href="{% url 'core:user_conn' profile.user_id %}">{{ connections }} connection{{ connections|pluralize }}</a>
+            
+          {% else %}
+            <p class="empty">No connections yet.</p>
+          {% endif %}
       </section>
 
 

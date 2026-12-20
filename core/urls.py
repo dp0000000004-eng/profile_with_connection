@@ -5,7 +5,6 @@ from . import views
 app_name = "core"
 
 urlpatterns = [
-    path("hello/", views.main, name="hello"),
     path("accounts/signup/", views.signup, name="signup"),
     path(
         "accounts/login/",
@@ -22,7 +21,6 @@ urlpatterns = [
     path("reject-request/<int:req_id>", views.reject_request, name="reject_req"),
     path('user/global-profile/<int:user_id>', views.global_profile, name="global_profile"),
     path('users-discover/', views.discover_profiles, name="dicover"),
-    path('--', views.profiles, name="ck"),
     path('user/draft-post/<int:profile_id>/', views.user_post , name="user_post"),
     path('post-like/<int:post_id>/', views.like_post, name="like"),
     path('post-dislike/<int:post_id>/', views.dislike_post, name="dislike"),
