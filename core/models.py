@@ -27,6 +27,7 @@ class Profile(models.Model):
         on_delete=models.CASCADE,
         related_name="profile",
     )
+    
     # username = models.CharField(max_length=150)
     name = models.CharField(max_length=150)
     profile_pic = models.CharField(
@@ -65,6 +66,10 @@ class Profile(models.Model):
     @property
     def avatar_url(self):
         return static(f"avatars/{self.profile_pic}.png")
+
+    @property
+    def admin_profile(self):
+        return static(f"avatars/deba_1.png")
 
     def __str__(self):
         return self.username
@@ -156,3 +161,22 @@ class Post(models.Model):
     by = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name="user_post")
     text = models.CharField(null=True, blank=True)
     posted_at = models.DateTimeField(auto_now_add=True)
+    like = models.PositiveIntegerField(default=0)
+    dislike = models.PositiveIntegerField(default=0)
+
+
+    def __str__(self):
+        return f"{self.by} -> {self.text}"
+
+
+class PostComment(models.Model):
+    by = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name="user_comment")
+    to = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="comment_post")
+    comment = models.CharField(max_length=255)
+    at = models.DateTimeField(auto_now_add=True)
+    like = models.PositiveIntegerField(default=0)
+    dislike = models.PositiveIntegerField(default=0)
+
+
+    def __str__(self):
+        return f"{self.by} -> {self.to}"

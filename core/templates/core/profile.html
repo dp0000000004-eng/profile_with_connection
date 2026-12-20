@@ -36,6 +36,7 @@
       <section class="card profile-hero">
         <div class="cover"></div>
         <div class="profile-content">
+
           <img class="profile-avatar" src="{{ user_avatar }}" alt="{{ profile.name }}">
           <div class="profile-name-row">
             <div>
@@ -65,7 +66,13 @@
           <div class="people">
             {% for person in profiles %}
               <article class="person">
+                {% if person.user.is_staff %}
+                <img class="avatar" src="{{ person.admin_profile }}" alt="{{ person.name }}">
+
+                {% else %}
                 <img class="avatar" src="{{ person.avatar_url }}" alt="{{ person.name }}">
+
+                {% endif %}
                 <div class="person-info"><a href="{% url 'core:global_profile' person.user_id %}">{{ person.name }}</a></div>
                 <a class="btn btn-soft btn-small" href="{% url 'core:send' person.user_id %}">Connect</a>
               </article>
@@ -94,7 +101,21 @@
         <div class="section-title"><h2>Connections</h2></div>
           <a class="connections-count" href="{% url 'core:user_conn' profile.user_id %}">{{ connections }} connection{{ connections|pluralize }}</a>
       </section>
+
+
     </aside>
+
+    <section class="card card-section"><div class="section-title"><h2>Posts</h2></div>
+      {% if posts %}
+        {% for post in posts %}
+        <div class="request" style=" border:1px; border-color:black;">
+            <p>
+              {{ post.text }}
+            </p>
+        </div>
+        {% endfor %}
+      {% endif %}
+    </section>
   </div>
 </main>
 {% endblock %}

@@ -25,7 +25,13 @@
       {% if banned %}
         <img class="public-avatar" src="{{ profile.avatar_url }}" alt="**********">
       {% else %}
+        {% if profile.user.is_staff %}
+        <img class="public-avatar" src="{{ profile.admin_profile }}" alt="{{ profile.name }}">
+
+        {% else %}
         <img class="public-avatar" src="{{ profile.avatar_url }}" alt="{{ profile.name }}">
+
+        {% endif %}
       {% endif %}
       <div class="public-heading">
         <div>
